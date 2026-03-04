@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>for fun!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0e0e12;
+      --surface: #1a1a22;
+      --surface2: #23232e;
+      --pink: #eb6594;
+      --blue: #61dafb;
+      --orange: #ed8805;
+      --red: #db4040;
+      --green: #2dca76;
+      --purple: #a78bfa;
+      --text: #e8e8f0;
+      --muted: #8888aa;
+      --border: rgba(255,255,255,0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.light-theme {
+      --bg: #f0ede8;
+      --surface: #ffffff;
+      --surface2: #f5f2ee;
+      --text: #1a1a22;
+      --muted: #666680;
+      --border: rgba(0,0,0,0.08);
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 10;
+    }
+    nav a {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    nav a.active, nav a:hover { color: var(--pink); }
+
+    /* THEME TOGGLE */
+    #themeToggle {
+      position: fixed; top: 1.2rem; right: 1.5rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 50%; width: 42px; height: 42px;
+      font-size: 1.2rem; cursor: pointer; z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.3s;
+    }
+    #themeToggle:hover { transform: scale(1.1) rotate(15deg); }
+
+    /* LAYOUT */
+    .page-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 2rem;
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    @media (max-width: 768px) { .page-grid { grid-template-columns: 1fr; } }
+
+    .sidebar { display: flex; flex-direction: column; gap: 1.2rem; }
+
+    /* CARD */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem;
+      animation: fadeUp 0.5s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+      margin-bottom: 0.8rem;
+    }
+
+    /* INPUTS / BUTTONS */
+    input[type="text"] {
+      width: 100%; padding: 0.7rem 1rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+      outline: none; transition: border-color 0.2s; margin-bottom: 0.8rem;
+    }
+    input[type="text"]:focus { border-color: var(--pink); }
+    input::placeholder { color: var(--muted); }
+
+    .btn {
+      width: 100%; padding: 0.75rem; border: none; border-radius: 10px;
+      font-family: 'Bebas Neue', sans-serif; font-size: 1rem;
+      letter-spacing: 0.1em; cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn:hover  { opacity: 0.88; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-orange  { background: var(--orange); color: #0e0e12; }
+    .btn-pink    { background: var(--pink);   color: #0e0e12; }
+    .btn-blue    { background: var(--blue);   color: #0e0e12; }
+    .btn-dark    { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-red     { background: var(--red);    color: white; }
+    .btn-purple  { background: var(--purple); color: #0e0e12; }
+
+    /* COUNTRY */
+    #countryResult { margin-top: 0.5rem; }
+    .country-card {
+      background: var(--surface2); border-radius: 12px; padding: 1rem;
+      display: flex; gap: 1rem; align-items: center;
+      animation: fadeUp 0.3s ease;
+    }
+    .country-card img { width: 70px; border-radius: 6px; border: 1px solid var(--border); flex-shrink: 0; }
+    .country-card h3  { font-size: 1rem; color: var(--blue); margin-bottom: 0.3rem; }
+    .country-card p   { font-size: 0.85rem; color: var(--text); margin: 2px 0; }
+    .country-card strong { color: var(--red); }
+
+    /* MAIN */
+    .main { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    /* HERO */
+    .hero {
+      padding: 2rem 1.5rem; border-radius: 20px;
+      background: linear-gradient(135deg, var(--surface) 0%, #1a1a30 100%);
+      border: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: '♪'; position: absolute; right: 1.5rem; top: 50%;
+      transform: translateY(-50%); font-size: 5rem; opacity: 0.06; pointer-events: none;
+    }
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      letter-spacing: 0.05em; line-height: 1; margin-bottom: 0.5rem;
+    }
+    .hero p { color: var(--muted); font-size: 1rem; margin-bottom: 1.5rem; }
+
+    .dire-thumb {
+      display: flex; align-items: center; gap: 1rem;
+      background: var(--surface2); border-radius: 12px;
+      padding: 0.8rem 1rem; border: 1px solid var(--border);
+      text-decoration: none; transition: border-color 0.2s, transform 0.2s;
+      margin-top: 1rem;
+    }
+    .dire-thumb:hover { border-color: var(--pink); transform: translateX(4px); }
+    .dire-thumb img    { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; }
+    .dire-thumb span   { color: var(--text); font-size: 0.9rem; }
+    .dire-thumb strong { color: var(--pink); display: block; font-size: 1rem; }
+
+    #songResult {
+      font-size: 1.1rem; font-weight: 600; color: var(--pink);
+      white-space: pre-line; text-align: center; padding: 0.5rem;
+    }
+
+    .search-row { display: flex; gap: 0.6rem; }
+    .search-row input { margin-bottom: 0; flex: 1; }
+
+    /* BAND CARD */
+    #bandCard {
+      display: none; background: var(--surface2); border-radius: 14px;
+      padding: 1.2rem; border: 1px solid var(--border);
+      margin-top: 0.5rem; animation: fadeUp 0.3s ease;
+    }
+    .band-inner { display: flex; gap: 1rem; align-items: flex-start; }
+    .band-inner img { width: 120px; height: 120px; object-fit: cover; border-radius: 10px; border: 2px solid var(--border); flex-shrink: 0; }
+    .band-inner h2  { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--pink); letter-spacing: 0.05em; margin-bottom: 0.4rem; }
+    .band-inner p   { font-size: 0.9rem; color: var(--text); margin: 4px 0; }
+    .band-inner ul  { color: var(--text); font-size: 0.9rem; padding-left: 1.2rem; margin-top: 0.3rem; }
+    .band-inner ul li { margin: 3px 0; }
+    .label { color: var(--blue); font-weight: 600; }
+
+    /* API RESULTS */
+    #apiResult { margin-top: 0.5rem; }
+    .api-track {
+      display: flex; align-items: center; gap: 0.8rem;
+      background: var(--surface2); border-radius: 10px;
+      padding: 0.7rem; margin-bottom: 0.5rem;
+      border: 1px solid var(--border); animation: fadeUp 0.3s ease both;
+    }
+    .api-track img         { width: 50px; height: 50px; border-radius: 6px; flex-shrink: 0; }
+    .api-track .track-name  { font-weight: 600; font-size: 0.95rem; }
+    .api-track .track-album { font-size: 0.8rem; color: var(--muted); }
+
+    .status-msg { color: var(--muted); font-size: 0.9rem; padding: 0.5rem 0; }
+    .error-msg  { color: var(--red);   font-size: 0.9rem; padding: 0.5rem 0; }
+
+    /* ── MOOD RECOMMENDER ─────────────────────────────────────────────── */
+    .mood-slider-wrap { margin: 0.8rem 0; }
+
+    #moodLabel {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.06em;
+      display: block;
+      text-align: center;
+      margin-bottom: 0.6rem;
+      transition: color 0.4s;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%; height: 6px;
+      border-radius: 6px;
+      background: linear-gradient(to right, #61dafb, #a78bfa, #2dca76, #eb6594);
+      outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: white;
+      border: 3px solid var(--pink);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      transition: transform 0.2s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+    .mood-scale-labels {
+      display: flex; justify-content: space-between;
+      font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem;
+    }
+
+    .mood-pick {
+      margin-top: 1rem;
+      border: 1px solid;
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      animation: fadeUp 0.3s ease;
+    }
+    .mood-pick-badge  { display: inline-block; padding: 0.2rem 0.7rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .mood-pick-title  { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.2rem; }
+    .mood-pick-artist { font-size: 0.9rem; color: var(--muted); }
+
+    /* ── TRIVIA QUIZ ──────────────────────────────────────────────────── */
+    .quiz-start-btn {
+      display: block; width: 100%; padding: 0.9rem;
+      background: var(--pink); color: #0e0e12;
+      border: none; border-radius: 12px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem; letter-spacing: 0.1em;
+      cursor: pointer; transition: opacity 0.2s, transform 0.15s;
+    }
+    .quiz-start-btn:hover { opacity: 0.88; transform: translateY(-2px); }
+
+    #quizBox { margin-top: 1rem; }
+
+    .quiz-header {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 0.5rem;
+    }
+    .quiz-progress    { font-size: 0.85rem; color: var(--muted); }
+    .quiz-score-live  { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; color: var(--orange); letter-spacing: 0.05em; }
+
+    .quiz-track {
+      height: 4px; background: var(--surface2);
+      border-radius: 4px; margin-bottom: 1rem; overflow: hidden;
+    }
+    .quiz-track-fill {
+      height: 100%; background: var(--pink);
+      border-radius: 4px; transition: width 0.4s ease;
+    }
+
+    .quiz-question {
+      font-size: 1.05rem; font-weight: 600;
+      margin-bottom: 1rem; line-height: 1.5;
+    }
+
+    .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+
+    .quiz-option {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 0.75rem 1rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+      cursor: pointer; text-align: left;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+    .quiz-option:hover:not(:disabled) { border-color: var(--pink); transform: translateX(4px); }
+    .quiz-option:disabled { cursor: default; }
+
+    .quiz-opt-letter {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem; letter-spacing: 0.05em;
+      color: var(--muted); min-width: 18px;
+    }
+
+    .quiz-option.correct { background: rgba(45,202,118,0.15); border-color: var(--green); }
+    .quiz-option.correct .quiz-opt-letter { color: var(--green); }
+    .quiz-option.wrong   { background: rgba(219,64,64,0.15);   border-color: var(--red); }
+    .quiz-option.wrong   .quiz-opt-letter { color: var(--red); }
+
+    .quiz-feedback {
+      margin-top: 0.8rem; font-size: 0.9rem; font-weight: 600;
+      padding: 0.5rem 0.8rem; border-radius: 8px;
+      animation: fadeUp 0.2s ease;
+    }
+    .fb-correct { background: rgba(45,202,118,0.12); color: var(--green); }
+    .fb-wrong   { background: rgba(219,64,64,0.12);  color: var(--red); }
+
+    .quiz-result { text-align: center; padding: 1rem 0; }
+    .quiz-result-emoji  { font-size: 3.5rem; margin-bottom: 0.5rem; }
+    .quiz-result-score  { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: var(--pink); letter-spacing: 0.05em; }
+    .quiz-result-pct    { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
+    .quiz-result-msg    { margin-bottom: 1.2rem; color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <button id="themeToggle" onclick="toggleTheme()" title="Toggle theme">🌓</button>
+
+  <nav>
+    <a href="index.html" class="active">Home</a>
+    <a href="com.html">Contact</a>
+  </nav>
+
+  <div class="page-grid">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <!-- Country Widget -->
+      <div class="card" style="animation-delay:0.05s">
+        <div class="card-title">🗺️ Countries</div>
+        <input type="text" id="countryInput" placeholder="e.g. Turkey, Sweden…" onkeydown="if(event.key==='Enter') fetchCountry()">
+        <button class="btn btn-orange" onclick="fetchCountry()">Discover!</button>
+        <div id="countryResult"></div>
+      </div>
+
+      <!-- Dire Straits Feature -->
+      <div class="card" style="animation-delay:0.15s">
+        <div class="card-title">🎸 Featured</div>
+        <a href="https://www.youtube.com/watch?v=NIiE7JKX2kg" target="_blank" class="dire-thumb">
+          <img src="https://blog.ofix.com/wp-content/uploads/2019/10/en_guzel_10_dire_straits_sarkisi_ofix_blog_2.jpg" alt="Dire Straits">
+          <div>
+            <strong>Dire Straits</strong>
+            <span>Watch on YouTube ↗</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Mood Recommender -->
+      <div class="card" style="animation-delay:0.25s">
+        <div class="card-title">🎭 Mood Recommender</div>
+        <div class="mood-slider-wrap">
+          <span id="moodLabel" style="color:var(--blue)">😌 Chill</span>
+          <input type="range" id="moodSlider" min="0" max="100" value="0" oninput="updateMoodLabel()">
+          <div class="mood-scale-labels">
+            <span>Chill</span><span>Sad</span><span>Happy</span><span>Energetic</span>
+          </div>
+        </div>
+        <button class="btn btn-purple" onclick="recommendByMood()" style="margin-top:0.8rem">Recommend!</button>
+        <div id="moodResult"></div>
+      </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- Hero -->
+      <div class="hero card">
+        <h1>listening to music<br>is <span style="color:var(--pink)">cool</span></h1>
+        <p>especially the cranberries and dire straits</p>
+        <button class="btn btn-blue" onclick="randomSong()" style="max-width:220px">🎲 Recommend a song</button>
+        <p id="songResult"></p>
+      </div>
+
+      <!-- Band Search -->
+      <div class="card" style="animation-delay:0.2s">
+        <div class="card-title">🔍 Band Search</div>
+        <div class="search-row">
+          <input type="text" id="searchInput" onkeyup="searchBand()" placeholder="Search a band…">
+          <button class="btn btn-dark" onclick="showBandProfile()" style="width:auto;padding:0.7rem 1.2rem">Show</button>
+        </div>
+        <div id="bandCard"></div>
+      </div>
+
+      <!-- iTunes Search -->
+      <div class="card" style="animation-delay:0.3s">
+        <div class="card-title">🎵 Search Songs</div>
+        <div class="search-row">
+          <input type="text" id="apiSearchInput" placeholder="e.g. Metallica, Nirvana…" onkeydown="if(event.key==='Enter') fetchFromAPI()">
+          <button class="btn btn-pink" onclick="fetchFromAPI()" style="width:auto;padding:0.7rem 1.2rem">Search</button>
+        </div>
+        <div id="apiResult"></div>
+      </div>
+
+      <!-- Trivia Quiz -->
+      <div class="card" style="animation-delay:0.4s">
+        <div class="card-title">🧠 Music Trivia Quiz</div>
+        <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem">7 random questions about rock history. How well do you know your music?</p>
+        <button class="quiz-start-btn" onclick="startQuiz()">Start Quiz ↗</button>
+        <div id="quizBox"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
